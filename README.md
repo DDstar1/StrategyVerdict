@@ -1,0 +1,3 @@
+# StrategyVerdict
+
+Initial project bootstrap.
