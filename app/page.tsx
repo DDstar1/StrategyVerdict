@@ -1,6 +1,7 @@
 import { getFixtures } from "@/lib/espn";
 import { analyzeFixture } from "@/lib/strategies";
 import { generateSlip } from "@/lib/slip";
+import type { Fixture } from "@/lib/types";
 
 function confidenceClass(value: number) {
   if (value >= 75) return "confidence high";
@@ -9,7 +10,7 @@ function confidenceClass(value: number) {
 }
 
 export default async function Home() {
-  let fixtures = [];
+  let fixtures: Fixture[] = [];
   let error = "";
 
   try {
