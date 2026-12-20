@@ -1,0 +1,8 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getFixtures } from "@/lib/espn";
+import { analyzeFixture } from "@/lib/strategies";
+import type { AnalystId } from "@/lib/types";
+export const dynamic = "force-dynamic";
+const valid:AnalystId[]=["gerard","tasha","bob"];
+function hash(input:string){let h=2166136261;for(let i=0;i<input.length;i++){h^=input.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36).toUpperCase().padStart(7,"0")}
+export async function GET(request:NextRequest){const analyst=request.nextUrl.searchParams.get("analyst") as AnalystId|null;if(!analyst||!valid.includes(analyst))return NextResponse.json({error:"Unknown analyst"},{status:400});try{const fixtures=await getFixtures("eng.1");const upcoming=fixtures.filter(f=>f.status==="pre"&&new Date(f.date).getTime()>Date.now()).sort((a,b)=>new Date(a.date).getTime()-new Date(b.date).getTime()).slice(0,4);const picks=upcoming.map(f=>{const v=analyzeFixture(f,analyst)[0];return {fixtureId:f.id,match:f.home.name+" vs "+f.away.name,pick:v.pick,market:v.market,score:v.confidence}});const expiry=upcoming.length?Math.min(...upcoming.map(f=>new Date(f.date).getTime())):Date.now();return NextResponse.json({code:picks.length?"DEMO-"+hash(analyst+":"+picks.map(p=>p.fixtureId+":"+p.pick).join("|")):"",demo:true,analyst,createdAt:new Date().toISOString(),expiresAt:new Date(expiry).toISOString(),picks,notice:"Simulated code only. Not issued by or valid on SportyBet."},{headers:{"Cache-Control":"no-store"}})}catch{return NextResponse.json({error:"ESPN data is temporarily unavailable. Please try again later."},{status:503})}}
