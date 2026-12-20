@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440">
+<defs>
+<radialGradient id="light" cx=".35" cy=".21" r=".8"><stop stop-color="#fff"/><stop offset=".48" stop-color="#e4e9db"/><stop offset=".75" stop-color="#8b9986"/><stop offset=".94" stop-color="#27372b"/><stop offset="1" stop-color="#a5d76a"/></radialGradient>
+<radialGradient id="ink" cx=".32" cy=".22" r=".68"><stop stop-color="#424b45"/><stop offset=".5" stop-color="#131916"/><stop offset="1" stop-color="#030704"/></radialGradient>
+<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle r=".85" cx="1" cy="1" fill="#000" opacity=".32"/><circle r=".7" cx="1" cy="2" fill="white" opacity=".35"/></pattern>
+<filter id="noise"><feTurbulence baseFrequency=".56" numOctaves="3" stitchTiles="stitch"/></filter>
+<clipPath id="ball"><circle r="170"/></clipPath>
+<pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#acff56" opacity=".19"/></pattern>
+</defs>
+<rect width="760" height="440" fill="url(#grid)"/>
+<path fill="#baff37" d="M0 440L760 20 760 152 124 440M253 440L760 177 760 207M124 302L707 0H643M357 440L760 247 760 341"/>
+<path stroke="#baff37" stroke-width="2" d="M76 350L755 0M470 440L760 303"/>
+<g fill="none" stroke="white" stroke-width="2" opacity=".8"><path stroke-dasharray="8 8" d="M80 248Q135 55 319 91M555 396Q719 391 707 235"/><path d="M298 72l23 20-28 11M692 256l15-24 16 22M169 50l20 20m0-20-20 20M678 69l20 20m0-20-20 20"/><circle cx="106" cy="112" r="10"/><circle cx="642" cy="371" r="9"/></g>
+<rect width="100%" height="100%" filter="url(#noise)" opacity=".21"/>
+<g transform="translate(427 217) rotate(-19)" clip-path="url(#ball)">
+<circle r="170" fill="url(#light)"/>
+<path stroke="#444c43" stroke-width="3" fill="none" d="M-27-89L-32-149M44-38L113-60M19 47L62 105M-69 47L-104 93M-96-38L-145-53M-92-131Q-135-116-154-86M33-148Q96-145 132-110M165-10Q169 59 128 96M49 152Q-20 176-77 139M-137 94Q-166 55-164-13"/>
+<path fill="url(#ink)" d="M-27-90Q13-72 45-38L20 48Q-25 56-70 48L-98-39Q-64-72-27-90M-32-146L-94-130-78-166 13-188 35-147ZM111-61L130-112 171-83 166-9 126-12ZM60 103L129 94 124 138 51 169 26 139ZM-105 90L-66 135-90 158-148 119-144 86ZM-143-54L-164-9-181-58-151-106Z"/>
+<circle r="170" fill="url(#dots)"/><circle r="170" filter="url(#noise)" opacity=".19"/>
+</g></svg>

@@ -1,0 +1,408 @@
+"use client";
+import "@fontsource/anton/latin-400.css";
+import "@fontsource-variable/manrope/index.css";
+import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
+import {
+  ShieldCheck,
+  ChartNoAxesCombined,
+  Radar,
+  ArrowUpRight,
+  ArrowUp,
+  ChevronUp,
+  MessagesSquare,
+  House,
+  Ticket,
+  ArrowRight,
+  Activity,
+  Volleyball,
+} from "lucide-react";
+import { analyzeFixture } from "@/lib/strategies";
+
+import type { Fixture, Verdict } from "@/lib/types";
+
+const analysts = [
+  {
+    id: "gerard",
+    name: "Gerard",
+    icon: ShieldCheck,
+    title: "Conservative",
+    bio: "I compare recent form and cover the draw with a double chance pick.",
+  },
+  {
+    id: "tasha",
+    name: "Tasha",
+    icon: ChartNoAxesCombined,
+    title: "Form analyst",
+    bio: "I weigh recent results to see which team has the edge for a win.",
+  },
+  {
+    id: "bob",
+    name: "Bob",
+    icon: Radar,
+    title: "Pattern hunter",
+    bio: "I look for winning streaks and draw patterns to find double chance picks.",
+  },
+] as const;
+type Analyst = (typeof analysts)[number];
+function Badge({ person: p }: { person: Analyst }) {
+  return (
+    <span className={"badge " + p.id}>
+      <p.icon size={25} />
+    </span>
+  );
+}
+function Result({ v }: { v: Verdict }) {
+  return (
+    <div className="result">
+      <small>
+        {v.analystName} · {v.market}
+      </small>
+      <h3>{v.pick}</h3>
+      <b>{v.confidence}% strategy score</b>
+      {v.reasons.map((r) => (
+        <p key={r}>{r}</p>
+      ))}
+    </div>
+  );
+}
+const label = (f: Fixture) => f.home.name + " vs " + f.away.name;
+type Props = {
+  fixtures: Fixture[] | null;
+  chat: boolean;
+  profile: string;
+  match: string;
+};
+export default function Dashboard({ fixtures, chat, profile, match }: Props) {
+  const games = (fixtures ?? []).filter((f) => f.status === "pre");
+  const empty = fixtures
+    ? "No Premier League fixtures listed."
+    : "ESPN fixtures are unavailable right now.";
+
+  return (
+    <>
+      <header>
+        <nav>
+          <Link className="brand" href="/">
+            <i>SV</i>Strategy<span>Verdict</span>
+          </Link>
+          <Link className={!chat ? "active" : ""} href="/">
+            <House /> Home
+          </Link>
+          <Link className={chat ? "active" : ""} href="/chat">
+            <MessagesSquare /> Analyst chat
+          </Link>
+          <a className="ticket" href="/chat#composer">
+            <Ticket /> Demo slip
+          </a>
+        </nav>
+      </header>
+      {chat ? (
+        <Chat games={games} empty={empty} profile={profile} match={match} />
+      ) : (
+        <main>
+          <section className="hero">
+            <small>
+              <Activity /> Football analysis
+            </small>
+            <h1>
+              MATCHDAY
+              <br />
+              <em>INTELLIGENCE.</em>
+            </h1>
+            <p>
+              Save time on football research. Compare three automated strategies
+              and get a demo slip in chat.
+            </p>
+            <Link className="cta" href="/chat">
+              <MessagesSquare /> Start analyst chat <ArrowRight />
+            </Link>
+          </section>
+          <h2>Meet the analysts</h2>
+          <section className="cards">
+            {analysts.map((p) => (
+              <Link
+                key={p.id}
+                className={"panel " + p.id}
+                href={"/chat?analyst=" + p.id}
+              >
+                <div className="row">
+                  <Badge person={p} />
+                  <div>
+                    <strong>{p.name}</strong>
+                    <small>{p.title}</small>
+                  </div>
+                  <ArrowUpRight className="end" />
+                </div>
+                <p>{p.bio}</p>
+              </Link>
+            ))}
+          </section>
+          <footer>
+            Football research only. Strategy scores are internal ratings, not
+            win probabilities. No bets are placed.
+          </footer>
+        </main>
+      )}
+    </>
+  );
+}
+
+function Chat({
+  games,
+  empty,
+  profile,
+  match,
+}: {
+  games: Fixture[];
+  empty: string;
+  profile: string;
+  match: string;
+}) {
+  const [person, setPerson] = useState<Analyst>(
+    analysts.find((p) => p.id === profile) ?? analysts[0],
+  );
+  const initial = games.find((f) => f.id === match);
+  type Turn = {
+    question: string;
+    author: Analyst;
+    game?: Fixture;
+    answer?: string;
+    slip?: boolean;
+  };
+  const [history, setHistory] = useState<Turn[]>(
+    initial
+      ? [{ question: label(initial), game: initial, author: person }]
+      : [],
+  );
+  const [query, setQuery] = useState("");
+  const menu = useRef<HTMLDetailsElement>(null);
+  const log = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    function close(e: Event) {
+      if (menu.current && !menu.current.contains(e.target as Node))
+        menu.current.open = false;
+    }
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, []);
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [history]);
+  function ask(question: string, fixture?: Fixture) {
+    const q = question.trim().toLowerCase();
+    if (!q) return;
+    if (
+      /\b(slip|code|picks?)s?\b/.test(q) &&
+      q !== "how do you pick?" &&
+      !fixture
+    ) {
+      setHistory([...history, { question, author: person, slip: true }]);
+      setQuery("");
+      return;
+    }
+    const game =
+      fixture ??
+      games.find(
+        (f) =>
+          label(f).toLowerCase().includes(q) ||
+          [f.home, f.away].some((team) => q.includes(team.name.toLowerCase())),
+      );
+    const answer =
+      q === "how do you pick?"
+        ? person.bio
+        : q === "what does the score mean?"
+          ? "It measures how strongly the strategy favours a pick. It cannot tell you the chance of winning."
+          : games.length
+            ? "Try a team name or select a match below."
+            : empty;
+    setHistory([...history, { question, author: person, game, answer }]);
+    setQuery("");
+  }
+  return (
+    <main className="chat">
+      <div ref={log} className="log" role="log">
+        {!history.length && (
+          <div className="welcome">
+            <Badge person={person} />
+            <h1>
+              ASK <em>{person.name.toUpperCase()}.</em>
+            </h1>
+            <p>{person.bio}</p>
+            {!games.length && <p>{empty}</p>}
+          </div>
+        )}
+        {history.map(({ question, author, game, answer, slip }, i) => (
+          <article key={i}>
+            <div className="question">{question}</div>
+            <div className="row">
+              <Badge person={author} />
+              {author.name}
+            </div>
+            {slip ? (
+              <Demo person={author} />
+            ) : game ? (
+              <>
+                <h3>{label(game)}</h3>
+                <Result v={analyzeFixture(game, author.id)[0]} />
+              </>
+            ) : (
+              <p>{answer}</p>
+            )}
+          </article>
+        ))}
+      </div>
+      <div className="prompts">
+        {["Get demo slip", "How do you pick?", "What does the score mean?"].map(
+          (q) => (
+            <button key={q} onClick={() => ask(q)}>
+              {q}
+            </button>
+          ),
+        )}
+        {games.map((f) => (
+          <button key={f.id} onClick={() => ask(label(f), f)}>
+            {label(f)}
+          </button>
+        ))}
+      </div>
+      <form
+        id="composer"
+        className="panel"
+        onSubmit={(e) => {
+          e.preventDefault();
+          ask(query);
+        }}
+      >
+        <input
+          aria-label="Request a demo slip or enter a team"
+          placeholder="Ask for a demo code or enter a team…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <div className="row">
+          <details
+            className="picker end"
+            ref={menu}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") e.currentTarget.open = false;
+            }}
+          >
+            <summary
+              aria-label={"Choose analyst, current analyst " + person.name}
+            >
+              <Badge person={person} />
+              {person.name}
+              <ChevronUp />
+            </summary>
+            <div className="choices panel">
+              {analysts.map((p) => (
+                <button
+                  type="button"
+                  aria-pressed={person === p}
+                  key={p.id}
+                  onClick={() => {
+                    setPerson(p);
+                    if (menu.current) {
+                      menu.current.open = false;
+                      menu.current.querySelector("summary")?.focus();
+                    }
+                  }}
+                >
+                  <Badge person={p} />
+                  {p.name}
+                  <small>{p.title}</small>
+                </button>
+              ))}
+            </div>
+          </details>
+          <button className="cta" disabled={!query.trim()} aria-label="Send">
+            <ArrowUp />
+          </button>
+        </div>
+      </form>
+      <footer>Research only · Strategy scores aren’t win probabilities.</footer>
+    </main>
+  );
+}
+
+type DemoSlip = {
+  code: string;
+  expiresAt: string;
+  notice: string;
+  picks: {
+    fixtureId: string;
+    match: string;
+    market: string;
+    pick: string;
+    score: number;
+  }[];
+};
+
+function Demo({ person }: { person: Analyst }) {
+  const [slip, setSlip] = useState<DemoSlip>();
+  const [status, setStatus] = useState("Loading demo slip…");
+  const [copy, setCopy] = useState("Copy demo code");
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch("/api/demo-slip?analyst=" + person.id, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error();
+        const data: DemoSlip = await response.json();
+        if (data.picks.length) setSlip(data);
+        else setStatus("No upcoming matches for a demo slip.");
+      } catch {
+        if (!controller.signal.aborted)
+          setStatus("ESPN is unavailable. Request a new slip later.");
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, [person]);
+  const [expired, setExpired] = useState(false);
+  useEffect(() => {
+    if (!slip) return;
+    const timer = setInterval(() => {
+      if (Date.now() >= Date.parse(slip.expiresAt)) {
+        setExpired(true);
+        clearInterval(timer);
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [slip]);
+  if (!slip) return <p>{status}</p>;
+  if (expired || Date.now() >= Date.parse(slip.expiresAt))
+    return <p>Demo slip expired. Request a new slip.</p>;
+  return (
+    <>
+      <h3>{slip.code}</h3>
+      <p>{slip.notice}</p>
+      <button
+        className="cta"
+        onClick={async () => {
+          if (Date.now() >= Date.parse(slip.expiresAt)) return setExpired(true);
+          try {
+            await navigator.clipboard.writeText(slip.code);
+            setCopy("Copied");
+          } catch {
+            setCopy("Select the code above to copy manually");
+          }
+        }}
+      >
+        {copy}
+      </button>
+      <p>Expires {new Date(slip.expiresAt).toLocaleString()}</p>
+      {slip.picks.map((p) => (
+        <div className="result" key={p.fixtureId}>
+          {p.match}
+          <h3>{p.pick}</h3>
+          {p.market} · {p.score}% strategy score
+        </div>
+      ))}
+    </>
+  );
+}
