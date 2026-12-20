@@ -80,3 +80,10 @@ Dashboard / API
 6. Analyst performance pages with transparent historical results.
 
 > Strategy scores are internal model scores, not guaranteed win probabilities. This project is a research tool.
+
+## Home and analyst chat
+
+- The responsive home page links to each analyst, expandable Premier League match analysis and the automatic research slip.
+- Open `/chat` or follow a home card with `?analyst=tasha` or a fixture with `?match=<eventId>`. Gerard is the default. The scrollable analyst picker opens upward at the bottom right of the composer. Switching affects future messages only.
+- Chat uses local, rule-based team matching and suggested questions. Select a fixture for an exact match. Messages last for the current page session. Strategy explanations remain available if ESPN is offline or empty.
+- No live bookmaker odds, booking codes or bet placement are provided. The Next.js development indicator is hidden to keep the composer unobstructed.
