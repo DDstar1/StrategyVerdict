@@ -7,7 +7,7 @@ StrategyVerdict is a **football match research assistant**, not a bookmaker or a
 - Target initial audience: adults interested in football match research in Nigeria and Ghana, subject to local legal requirements.
 - Two public-facing pages for the MVP: **/** (marketing landing page explaining the product) and **/chat** (the entire user workflow).
 - The interface is chat-first, mobile-first. A user chooses a named **expert profile** and requests its latest slip/code.
-- Product direction now centres on real experts interviewed by the owner, with their methods automated after onboarding. Current names and illustrated faces are explicitly preview profiles, pending approved identities and photos. Gerard favors conservative double-chance signals, Tasha emphasizes recent form, and Bob emphasizes recurring patterns. Blessing and Victor are possible future personas, not implemented strategies yet.
+- Product direction now centres on real experts interviewed by the owner, with their methods automated after onboarding. Current names and AI-generated faces are explicitly preview profiles, pending approved identities and photos. Gerard favors conservative double-chance signals, Tasha emphasizes recent form, and Bob emphasizes recurring patterns. Blessing and Victor are possible future personas, not implemented strategies yet.
 - The landing page emphasizes **time saved researching matches**, not winnings or promises of accuracy.
 - MVP response shows the selected analyst, selections where available, and a **clearly labeled, nonredeemable DEMO code** with copy functionality. Do not imply demo codes work on SportyBet.
 - Explanations and detailed analyst histories are later enhancements. Do not fabricate match odds, probabilities, or bookmaker codes.
@@ -86,7 +86,7 @@ npm run dev
 
 ## Expert profiles and ticket records
 
-The home cards show illustrated preview faces, won/lost ticket totals, pending/void totals, settled sample size and win rate. Replace the local portrait files with approved expert portraits during onboarding. Existing rules are provisional and must be aligned with each expert’s documented method before claiming that expert authored them.
+The home cards show temporary photorealistic AI-generated portraits, won/lost ticket totals and win rate. The per-card preview label, pending/void/settled line and empty-record message have been removed. No AI-generation label is displayed in the interface. These images remain temporary fictional portraits and must be replaced with approved expert photos during onboarding. Pending and void records remain in the ledger. Replace the local portrait files with approved expert portraits during onboarding. Existing rules are provisional and must be aligned with each expert’s documented method before claiming that expert authored them.
 
 Records live in data/tickets.json and are empty initially. No performance is invented. Win rate is won tickets divided by won plus lost tickets. Pending and void tickets are excluded. Count a complete ticket once, rather than counting its individual selections.
 

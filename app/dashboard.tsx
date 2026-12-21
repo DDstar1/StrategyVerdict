@@ -49,7 +49,7 @@ type Analyst = (typeof analysts)[number];
 function Badge({ person: p }: { person: Analyst }) {
   return (
     <span className={"badge " + p.id}>
-      <img src={"/portraits/"+p.id+".svg"} alt={p.name+" preview illustration"} />
+      <span className={"portrait portrait-"+p.id} role="img" aria-label={p.name+" portrait"} />
     </span>
   );
 }
@@ -120,7 +120,7 @@ export default function Dashboard({ fixtures, chat, profile, match }: Props) {
             </Link>
           </section>
           <h2>Meet the experts</h2>
-          <p>Real experts. Their approach, automated. Preview profiles below await expert onboarding and approved photos.</p>
+          <p>Explore each expert’s approach and ticket record.</p>
           <section className="cards">
             {analysts.map((p) => (
               <Link
@@ -138,7 +138,7 @@ export default function Dashboard({ fixtures, chat, profile, match }: Props) {
                 </div>
                 <p>{p.bio}</p>
                 <ExpertRecord id={p.id}/>
-                <small>Preview profile · illustrated portrait</small>
+
               </Link>
             ))}
           </section>
@@ -423,5 +423,5 @@ function Demo({ person }: { person: Analyst }) {
 
 function ExpertRecord({id}:{id:string}){
  const r=performance(id);
- return <><div className="expert-record"><span><b>{r.wins}</b> Won</span><span><b>{r.losses}</b> Lost</span><span><b>{r.rate===null?"—":r.rate+"%"}</b> Win rate</span></div><p>{r.pending} pending · {r.voids} void · {r.wins+r.losses} settled tickets</p>{r.rate===null&&<p>No settled record yet.</p>}</>;
+ return <><div className="expert-record"><span><b>{r.wins}</b> Won</span><span><b>{r.losses}</b> Lost</span><span><b>{r.rate===null?"—":r.rate+"%"}</b> Win rate</span></div></>;
 }
