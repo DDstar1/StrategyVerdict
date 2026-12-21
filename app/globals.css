@@ -307,6 +307,15 @@ input {
   font-size: 16px;
   padding: 6px;
   margin-bottom: 18px;
+  outline: none;
+  border: 0;
+  box-shadow: none;
+}
+input:focus,
+input:focus-visible {
+  outline: none;
+  border: 0;
+  box-shadow: none;
 }
 .picker {
   position: relative;
