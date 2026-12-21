@@ -17,6 +17,7 @@ import {
   Activity,
   Volleyball,
 } from "lucide-react";
+import { performance } from "@/lib/performance";
 import { analyzeFixture } from "@/lib/strategies";
 
 import type { Fixture, Verdict } from "@/lib/types";
@@ -48,7 +49,7 @@ type Analyst = (typeof analysts)[number];
 function Badge({ person: p }: { person: Analyst }) {
   return (
     <span className={"badge " + p.id}>
-      <p.icon size={25} />
+      <img src={"/portraits/"+p.id+".svg"} alt={p.name+" preview illustration"} />
     </span>
   );
 }
@@ -118,7 +119,8 @@ export default function Dashboard({ fixtures, chat, profile, match }: Props) {
               <MessagesSquare /> Start analyst chat <ArrowRight />
             </Link>
           </section>
-          <h2>Meet the analysts</h2>
+          <h2>Meet the experts</h2>
+          <p>Real experts. Their approach, automated. Preview profiles below await expert onboarding and approved photos.</p>
           <section className="cards">
             {analysts.map((p) => (
               <Link
@@ -135,6 +137,8 @@ export default function Dashboard({ fixtures, chat, profile, match }: Props) {
                   <ArrowUpRight className="end" />
                 </div>
                 <p>{p.bio}</p>
+                <ExpertRecord id={p.id}/>
+                <small>Preview profile · illustrated portrait</small>
               </Link>
             ))}
           </section>
@@ -164,18 +168,27 @@ function Chat({
   );
   const initial = games.find((f) => f.id === match);
   type Turn = {
+    id?: string;
     question: string;
     author: Analyst;
     game?: Fixture;
     answer?: string;
     slip?: boolean;
   };
-  const [history, setHistory] = useState<Turn[]>(
+  const [allHistory, setAllHistory] = useState<Turn[]>(
     initial
       ? [{ question: label(initial), game: initial, author: person }]
       : [],
   );
-  const [query, setQuery] = useState("");
+  const history = allHistory.filter(turn => turn.author.id === person.id);
+  function setHistory(turns: Turn[]) {
+    setAllHistory(previous => [...previous.filter(turn => turn.author.id !== person.id), ...turns.map(t=>t.id?t:{...t,id:crypto.randomUUID()})]);
+  }
+  const [drafts, setDrafts] = useState<Record<string,string>>({});
+  const query = drafts[person.id] ?? "";
+  function setQuery(value:string) {
+    setDrafts(previous => ({...previous,[person.id]:value}));
+  }
   const menu = useRef<HTMLDetailsElement>(null);
   const log = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -188,7 +201,7 @@ function Chat({
   }, []);
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [history]);
+  }, [allHistory, person.id]);
   function ask(question: string, fixture?: Fixture) {
     const q = question.trim().toLowerCase();
     if (!q) return;
@@ -221,6 +234,7 @@ function Chat({
   }
   return (
     <main className="chat">
+      <div className="conversation-heading"><strong>Chat with {person.name}</strong><span>Your separate conversation with this expert</span></div>
       <div ref={log} className="log" role="log">
         {!history.length && (
           <div className="welcome">
@@ -232,8 +246,8 @@ function Chat({
             {!games.length && <p>{empty}</p>}
           </div>
         )}
-        {history.map(({ question, author, game, answer, slip }, i) => (
-          <article key={i}>
+        {allHistory.map(({ id, question, author, game, answer, slip }, i) => (
+          <article key={id ?? "initial-"+i} hidden={author.id !== person.id}>
             <div className="question">{question}</div>
             <div className="row">
               <Badge person={author} />
@@ -405,4 +419,9 @@ function Demo({ person }: { person: Analyst }) {
       ))}
     </>
   );
+}
+
+function ExpertRecord({id}:{id:string}){
+ const r=performance(id);
+ return <><div className="expert-record"><span><b>{r.wins}</b> Won</span><span><b>{r.losses}</b> Lost</span><span><b>{r.rate===null?"—":r.rate+"%"}</b> Win rate</span></div><p>{r.pending} pending · {r.voids} void · {r.wins+r.losses} settled tickets</p>{r.rate===null&&<p>No settled record yet.</p>}</>;
 }

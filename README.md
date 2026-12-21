@@ -6,8 +6,8 @@ StrategyVerdict is a **football match research assistant**, not a bookmaker or a
 
 - Target initial audience: adults interested in football match research in Nigeria and Ghana, subject to local legal requirements.
 - Two public-facing pages for the MVP: **/** (marketing landing page explaining the product) and **/chat** (the entire user workflow).
-- The interface is chat-first, mobile-first. A user chooses a named **automated strategy persona** and requests its latest slip/code.
-- Personas are explicitly software strategies, **not human tipsters**. Gerard favors conservative double-chance signals, Tasha emphasizes recent form, and Bob emphasizes recurring patterns. Blessing and Victor are possible future personas, not implemented strategies yet.
+- The interface is chat-first, mobile-first. A user chooses a named **expert profile** and requests its latest slip/code.
+- Product direction now centres on real experts interviewed by the owner, with their methods automated after onboarding. Current names and illustrated faces are explicitly preview profiles, pending approved identities and photos. Gerard favors conservative double-chance signals, Tasha emphasizes recent form, and Bob emphasizes recurring patterns. Blessing and Victor are possible future personas, not implemented strategies yet.
 - The landing page emphasizes **time saved researching matches**, not winnings or promises of accuracy.
 - MVP response shows the selected analyst, selections where available, and a **clearly labeled, nonredeemable DEMO code** with copy functionality. Do not imply demo codes work on SportyBet.
 - Explanations and detailed analyst histories are later enhancements. Do not fabricate match odds, probabilities, or bookmaker codes.
@@ -76,9 +76,24 @@ npm run dev
 ## Current UI and demo API behavior (December 2026)
 
 - `/` is the marketing landing page; `/chat` is the only interactive product page. The older match dashboard was replaced, while existing `/api/fixtures` and `/api/analyze` remain.
-- The football artwork and strategy cards on `/` lead to `/chat?analyst=gerard|tasha|bob`. Gerard is the default. The scrollable analyst picker opens upward at the bottom right of the composer. Switching personas keeps earlier messages in the current session.
+- The football artwork and strategy cards on `/` lead to `/chat?analyst=gerard|tasha|bob`. Gerard is the default. The scrollable analyst picker opens upward at the bottom right of the composer. Switching experts opens that expert’s separate conversation and restores their draft. Messages and demo responses remain associated with their originating expert.
 - `app/screen.tsx` loads upcoming fixtures for chat. `app/dashboard.tsx` handles team searches, match prompts, strategy explanations and score definitions locally. This is guided chat, not a general LLM. Select a fixture for an exact match.
 - Choose Get demo slip or request a slip, code or picks to fetch the selected persona’s mock slip. The response includes copy controls, expiry, loading, empty and error states. Expired codes are hidden. No live bookmaker integration.
 - `GET /api/demo-slip?analyst=gerard` (also `tasha`, `bob`) fetches `eng.1` ESPN fixtures, filters to pre-match fixtures with kickoff later than the server's current time, takes up to four in kickoff order, and runs the selected deterministic strategy per fixture. It returns `code`, `demo`, `analyst`, `createdAt`, `expiresAt`, `picks`, and `notice`. If no fixtures qualify, the code is empty and the chat displays an empty state. ESPN failure returns HTTP 503. Unknown analyst returns HTTP 400.
 - Demo codes are deterministic per analyst and slip selection, prefixed `DEMO-`, and **cannot be redeemed**. They are not saved to Supabase; they may change when ESPN data changes. `expiresAt` is the earliest kickoff among included matches. The route uses `no-store` and no bookmaker credentials.
 - Verify deployment and live ESPN access separately before production use.
+
+
+## Expert profiles and ticket records
+
+The home cards show illustrated preview faces, won/lost ticket totals, pending/void totals, settled sample size and win rate. Replace the local portrait files with approved expert portraits during onboarding. Existing rules are provisional and must be aligned with each expert’s documented method before claiming that expert authored them.
+
+Records live in data/tickets.json and are empty initially. No performance is invented. Win rate is won tickets divided by won plus lost tickets. Pending and void tickets are excluded. Count a complete ticket once, rather than counting its individual selections.
+
+Record or settle a ticket with `node scripts/record-ticket.mjs /path/to/ticket.json`. The input fields are id, expert (gerard/tasha/bob), publishedAt (ISO timestamp), status (pending/won/lost/void), evidence (source reference), strategyVersion and settledAt for completed tickets. The script rejects duplicate settled IDs and changes to an existing ticket’s identity. Commit the ledger change and rebuild to publish the updated totals. Keep evidence references free of private customer information.
+
+This is a repository-managed ledger. Automatic settlement, database persistence, an authenticated admin screen, complete selection snapshots and audited correction history remain planned. Demo code generation does not create performance records. Current records are manually supplied and not independently verified.
+
+## Separate expert conversations
+
+Each visitor has an independent in-memory conversation and draft for Gerard, Tasha and Bob. Only the selected expert’s messages appear. Switching preserves other conversations and their demo responses during the mounted chat session. Refreshing or leaving chat clears these sessions. Authentication and account-based cross-device history are not implemented, so this is browser-session separation rather than persistent per-account storage.
