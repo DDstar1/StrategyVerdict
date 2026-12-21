@@ -468,3 +468,8 @@ article[hidden]{display:none}
 .portrait-gerard{background-position:left center}
 .portrait-tasha{background-position:center}
 .portrait-bob{background-position:right center}
+.exchange{padding:18px 0;flex-shrink:0}
+.exchange[hidden]{display:none}
+.exchange .question{margin:0 0 16px auto;white-space:pre-wrap}
+.exchange .analyst-reply{width:fit-content;max-width:88%;margin:0 auto 0 0;border-radius:4px 18px 18px 18px}
+@media(max-width:760px){.exchange .analyst-reply{max-width:94%}}

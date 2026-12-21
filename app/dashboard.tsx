@@ -247,8 +247,9 @@ function Chat({
           </div>
         )}
         {allHistory.map(({ id, question, author, game, answer, slip }, i) => (
-          <article key={id ?? "initial-"+i} hidden={author.id !== person.id}>
-            <div className="question">{question}</div>
+          <div className="exchange" key={id ?? "initial-"+i} hidden={author.id !== person.id}>
+            <div className="question" aria-label="Your message">{question}</div>
+            <article className="analyst-reply" aria-label={author.name+" reply"}>
             <div className="row">
               <Badge person={author} />
               {author.name}
@@ -263,7 +264,8 @@ function Chat({
             ) : (
               <p>{answer}</p>
             )}
-          </article>
+            </article>
+          </div>
         ))}
       </div>
       <div className="prompts">

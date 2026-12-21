@@ -97,3 +97,5 @@ This is a repository-managed ledger. Automatic settlement, database persistence,
 ## Separate expert conversations
 
 Each visitor has an independent in-memory conversation and draft for Gerard, Tasha and Bob. Only the selected expert’s messages appear. Switching preserves other conversations and their demo responses during the mounted chat session. Refreshing or leaving chat clears these sessions. Authentication and account-based cross-device history are not implemented, so this is browser-session separation rather than persistent per-account storage.
+
+Chat exchanges render as two separate bubbles. The visitor’s message sits on the right, and the expert’s reply has its own bubble on the left with their portrait and name. There is no shared card around the pair. This applies to text, match analysis and demo slip responses.
