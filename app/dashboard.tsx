@@ -234,7 +234,6 @@ function Chat({
   }
   return (
     <main className="chat">
-      <div className="conversation-heading"><strong>Chat with {person.name}</strong><span>Your separate conversation with this expert</span></div>
       <div ref={log} className="log" role="log">
         {!history.length && (
           <div className="welcome">
