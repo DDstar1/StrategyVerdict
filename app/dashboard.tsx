@@ -2,6 +2,8 @@
 import "@fontsource/anton/latin-400.css";
 import "@fontsource-variable/manrope/index.css";
 import { useState, useRef, useEffect } from "react";
+import { questions, type GoalAnswer, type GoalQuestion } from "@/lib/questions";
+import { GoalReply } from "./goal-reply";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -174,6 +176,7 @@ function Chat({
     game?: Fixture;
     answer?: string;
     slip?: boolean;
+    goal?: GoalAnswer;
   };
   const [allHistory, setAllHistory] = useState<Turn[]>(
     initial
@@ -202,9 +205,26 @@ function Chat({
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [allHistory, person.id]);
+  async function askGoal(question: string, preset: GoalQuestion) {
+    const id = crypto.randomUUID();
+    setAllHistory(prev => [...prev, { id, question, author: person, answer: "Checking Goal API…" }]);
+    setQuery("");
+    let update: Pick<Turn, "goal" | "answer">;
+    try {
+      const response = await fetch("/api/goal?question=" + preset, { cache: "no-store" });
+      const data = await response.json();
+      update = response.ok ? { goal: data } : { answer: data.error };
+    } catch {
+      update = { answer: "Couldn’t reach the analyst. Try again." };
+    }
+    setAllHistory(prev => prev.map(turn => turn.id === id ? { ...turn, ...update } : turn));
+  }
   function ask(question: string, fixture?: Fixture) {
     const q = question.trim().toLowerCase();
     if (!q) return;
+    const normalize = (text: string) => text.toLowerCase().replace(/[’'?]/g, "");
+    const preset = questions.find(item => normalize(item.label) === normalize(q));
+    if (preset) return void askGoal(question, preset.id);
     if (
       /\b(slip|code|picks?)s?\b/.test(q) &&
       q !== "how do you pick?" &&
@@ -246,14 +266,14 @@ function Chat({
               ASK <em>{person.name.toUpperCase()}.</em>
             </h1>
             <p>{person.bio}</p>
-            {!games.length && <p>{empty}</p>}
+            <p>Choose a Goal API question below for scores and fixtures. Dates use UTC.</p>
           </div>
         )}
-        {allHistory.map(({ id, question, author, game, answer, slip }, i) => (
+        {allHistory.map(({ id, question, author, game, answer, slip, goal }, i) => (
           <div className="exchange" key={id ?? "initial-"+i} hidden={author.id !== person.id}>
             <div className="question" aria-label="Your message">{question}</div>
             <article className="analyst-reply" aria-label={author.name+" reply"}>
-            {slip ? (
+            {goal ? <GoalReply data={goal} /> : slip ? (
               <Demo person={author} />
             ) : game ? (
               <>
@@ -268,7 +288,7 @@ function Chat({
         ))}
       </div>
       <div className="prompts">
-        {["Get demo slip", "How do you pick?", "What does the score mean?"].map(
+        {[...questions.map(q => q.label), "Get demo slip", "How do you pick?", "What does the score mean?"].map(
           (q) => (
             <button key={q} onClick={() => ask(q)}>
               {q}

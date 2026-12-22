@@ -87,4 +87,4 @@ Historical results must include losses and the sample size. The application must
 
 ## Current limitations
 
-These notes describe a proposed methodology. They are not yet a validated prediction model. Goal API access and its response schema remain unverified in the Cloud workspace, and the current application still uses the ESPN adapter. No bookmaker integration, wager placement or redeemable booking code is implemented.
+These notes describe a proposed methodology. They are not yet a validated prediction model. Goal API supplies the preset fixture answers. Strategy analysis still uses ESPN. No bookmaker integration, wager placement or redeemable booking code is implemented.
