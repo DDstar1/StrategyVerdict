@@ -4,6 +4,7 @@ import "@fontsource-variable/manrope/index.css";
 import { useState, useRef, useEffect } from "react";
 import { questions, type GoalAnswer, type GoalQuestion } from "@/lib/questions";
 import { GoalReply } from "./goal-reply";
+import { AnalystResponse } from "./analyst-response";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -177,6 +178,7 @@ function Chat({
     answer?: string;
     slip?: boolean;
     goal?: GoalAnswer;
+    pending?: boolean;
   };
   const [allHistory, setAllHistory] = useState<Turn[]>(
     initial
@@ -207,7 +209,7 @@ function Chat({
   }, [allHistory, person.id]);
   async function askGoal(question: string, preset: GoalQuestion) {
     const id = crypto.randomUUID();
-    setAllHistory(prev => [...prev, { id, question, author: person, answer: "Checking Goal API…" }]);
+    setAllHistory(prev => [...prev, { id, question, author: person, pending: true }]);
     setQuery("");
     let update: Pick<Turn, "goal" | "answer">;
     try {
@@ -217,7 +219,7 @@ function Chat({
     } catch {
       update = { answer: "Couldn’t reach the analyst. Try again." };
     }
-    setAllHistory(prev => prev.map(turn => turn.id === id ? { ...turn, ...update } : turn));
+    setAllHistory(prev => prev.map(turn => turn.id === id ? { ...turn, ...update, pending: false } : turn));
   }
   function ask(question: string, fixture?: Fixture) {
     const q = question.trim().toLowerCase();
@@ -269,10 +271,11 @@ function Chat({
             <p>Choose a Goal API question below for scores and fixtures. Dates use UTC.</p>
           </div>
         )}
-        {allHistory.map(({ id, question, author, game, answer, slip, goal }, i) => (
+        {allHistory.map(({ id, question, author, game, answer, slip, goal, pending }, i) => (
           <div className="exchange" key={id ?? "initial-"+i} hidden={author.id !== person.id}>
             <div className="question" aria-label="Your message">{question}</div>
             <article className="analyst-reply" aria-label={author.name+" reply"}>
+            <AnalystResponse pending={pending}>
             {goal ? <GoalReply data={goal} /> : slip ? (
               <Demo person={author} />
             ) : game ? (
@@ -283,6 +286,7 @@ function Chat({
             ) : (
               <p>{answer}</p>
             )}
+            </AnalystResponse>
             </article>
           </div>
         ))}
