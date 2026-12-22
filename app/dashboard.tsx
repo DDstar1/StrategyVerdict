@@ -330,9 +330,6 @@ function Chat({
         <small>Scores and fixtures from Goal API · Dates use UTC</small>
         <div className="api-question-buttons">
           {questions.map(q => <button key={q.id} onClick={() => ask(q.label)}>{q.label}</button>)}
-        </div>
-      </section>
-      <div className="prompts">
         {[ "Get demo slip", "How do you pick?", "What does the score mean?"].map(
           (q) => (
             <button key={q} onClick={() => ask(q)}>
@@ -345,7 +342,8 @@ function Chat({
             {label(f)}
           </button>
         ))}
-      </div>
+        </div>
+      </section>
       <form
         id="composer"
         className="panel"
