@@ -234,6 +234,10 @@ function Chat({
   }
   return (
     <main className="chat">
+      <div className="conversation-heading">
+        <Badge person={person} />
+        <div><strong>Chat with {person.name}</strong><span>Your separate conversation with this expert</span></div>
+      </div>
       <div ref={log} className="log" role="log">
         {!history.length && (
           <div className="welcome">
@@ -249,10 +253,6 @@ function Chat({
           <div className="exchange" key={id ?? "initial-"+i} hidden={author.id !== person.id}>
             <div className="question" aria-label="Your message">{question}</div>
             <article className="analyst-reply" aria-label={author.name+" reply"}>
-            <div className="row">
-              <Badge person={author} />
-              {author.name}
-            </div>
             {slip ? (
               <Demo person={author} />
             ) : game ? (
