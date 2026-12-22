@@ -99,3 +99,11 @@ This is a repository-managed ledger. Automatic settlement, database persistence,
 Each visitor has an independent in-memory conversation and draft for Gerard, Tasha and Bob. Only the selected expert’s messages appear. Switching preserves other conversations and their demo responses during the mounted chat session. Refreshing or leaving chat clears these sessions. Authentication and account-based cross-device history are not implemented, so this is browser-session separation rather than persistent per-account storage.
 
 Chat exchanges render as two separate bubbles. The visitor’s message sits on the right, and the expert’s reply has its own bubble on the left with their portrait and name. There is no shared card around the pair. This applies to text, match analysis and demo slip responses.
+
+## Goal API integration status
+
+`GOAL_COM_API_KEY` is the reserved server-side environment variable for a future Goal API adapter. The key is configured in the environment, but the project has not yet integrated Goal API because requests to `https://goal-api.com/` are currently blocked by the Cloud workspace network tunnel before an API response is received. No Goal API endpoint paths or response schema have been verified, so the application continues to use its existing ESPN adapter.
+
+When access is available, the adapter should map Goal API data into the existing normalized model and preserve the provider boundary. The required fields are fixtures and kickoff status, team form, recent head-to-head results, league standings, goals scored and conceded, home/away splits, and any available match statistics such as corners and both-teams-to-score signals. The API key must remain server-only and must never use a `NEXT_PUBLIC_` variable or appear in source, logs, or client responses.
+
+The composer’s analyst response card uses half the original vertical padding. The user and analyst messages remain separate bubbles, and expert identity remains in the chat header.
