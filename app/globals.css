@@ -500,3 +500,12 @@ article[hidden]{display:none}
 .api-questions > small { display: block; color: var(--muted); margin: 4px 0 10px; }
 .api-question-buttons { display: flex; flex-wrap: wrap; gap: 8px; max-height: 150px; overflow-y: auto; }
 .api-question-buttons button { border: 1px solid #393e42; border-radius: 20px; padding: 8px 12px; font-size: 13px; text-align: left; }
+.conversation-heading .header-picker { flex: none; z-index: 10; }
+.header-picker summary { position: relative; border: 0; padding: 0; border-radius: 12px; }
+.header-picker summary > svg { position: absolute; width: 14px; height: 14px; right: -4px; bottom: -3px; background: #202427; border-radius: 50%; }
+.header-picker .choices { top: calc(100% + 12px); bottom: auto; left: 0; right: auto; }
+.header-picker .choices .badge { width: 30px; height: 30px; }
+#composer { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+#composer input { flex: 1; min-width: 0; width: auto; margin: 0; }
+#composer > .row { flex: none; margin: 0; padding: 0; }
+#composer .cta { flex: none; }

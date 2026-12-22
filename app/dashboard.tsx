@@ -258,7 +258,40 @@ function Chat({
   return (
     <main className="chat">
       <div className="conversation-heading">
-        <Badge person={person} />
+          <details
+            className="picker header-picker"
+            ref={menu}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") e.currentTarget.open = false;
+            }}
+          >
+            <summary
+              aria-label={"Choose analyst, current analyst " + person.name}
+            >
+              <Badge person={person} />
+              <ChevronUp aria-hidden="true" />
+            </summary>
+            <div className="choices panel">
+              {analysts.map((p) => (
+                <button
+                  type="button"
+                  aria-pressed={person === p}
+                  key={p.id}
+                  onClick={() => {
+                    setPerson(p);
+                    if (menu.current) {
+                      menu.current.open = false;
+                      menu.current.querySelector("summary")?.focus();
+                    }
+                  }}
+                >
+                  <Badge person={p} />
+                  {p.name}
+                  <small>{p.title}</small>
+                </button>
+              ))}
+            </div>
+          </details>
         <div><strong>Chat with {person.name}</strong><span>Your separate conversation with this expert</span></div>
       </div>
       <div ref={log} className="log" role="log">
@@ -328,41 +361,7 @@ function Chat({
           onChange={(e) => setQuery(e.target.value)}
         />
         <div className="row">
-          <details
-            className="picker end"
-            ref={menu}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") e.currentTarget.open = false;
-            }}
-          >
-            <summary
-              aria-label={"Choose analyst, current analyst " + person.name}
-            >
-              <Badge person={person} />
-              {person.name}
-              <ChevronUp />
-            </summary>
-            <div className="choices panel">
-              {analysts.map((p) => (
-                <button
-                  type="button"
-                  aria-pressed={person === p}
-                  key={p.id}
-                  onClick={() => {
-                    setPerson(p);
-                    if (menu.current) {
-                      menu.current.open = false;
-                      menu.current.querySelector("summary")?.focus();
-                    }
-                  }}
-                >
-                  <Badge person={p} />
-                  {p.name}
-                  <small>{p.title}</small>
-                </button>
-              ))}
-            </div>
-          </details>
+
           <button className="cta" disabled={!query.trim()} aria-label="Send">
             <ArrowUp />
           </button>
