@@ -110,4 +110,8 @@ Set `GOAL_COM_API_KEY` in the server environment. On Node 24.5+ behind an HTTPS 
 | Who plays next today? | `/api/goal?question=next` | `/v1/fixtures/date/YYYY-MM-DD` scheduled, future kickoffs |
 | Who won today? | `/api/goal?question=results` | Same UTC date endpoint, finished matches including draws |
 
+The dedicated question section also offers today's full schedule, tomorrow's fixtures, yesterday's results, finished draws and finished matches with three or more goals. These use the same date endpoint with the corresponding UTC date and local filtering.
+
+Deployments track `main`. Configure `GOAL_COM_API_KEY` separately in the deployment environment. A workspace secret does not propagate to hosting.
+
 Select a question again to refresh. Live data is cached for 30 seconds and daily fixtures for two minutes. Daily requests read up to five pages of 100 and flag incomplete lists. Existing strategy picks and demo slips still use ESPN.

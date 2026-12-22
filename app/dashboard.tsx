@@ -225,6 +225,7 @@ function Chat({
     const q = question.trim().toLowerCase();
     if (!q) return;
     const normalize = (text: string) => text.toLowerCase().replace(/[’'?]/g, "");
+    if (q === "who won today?") return void askGoal(question, "results");
     const preset = questions.find(item => normalize(item.label) === normalize(q));
     if (preset) return void askGoal(question, preset.id);
     if (
@@ -291,8 +292,15 @@ function Chat({
           </div>
         ))}
       </div>
+      <section className="api-questions" aria-label="Football data questions">
+        <strong>Ask about matches</strong>
+        <small>Scores and fixtures from Goal API · Dates use UTC</small>
+        <div className="api-question-buttons">
+          {questions.map(q => <button key={q.id} onClick={() => ask(q.label)}>{q.label}</button>)}
+        </div>
+      </section>
       <div className="prompts">
-        {[...questions.map(q => q.label), "Get demo slip", "How do you pick?", "What does the score mean?"].map(
+        {[ "Get demo slip", "How do you pick?", "What does the score mean?"].map(
           (q) => (
             <button key={q} onClick={() => ask(q)}>
               {q}
@@ -314,8 +322,8 @@ function Chat({
         }}
       >
         <input
-          aria-label="Request a demo slip or enter a team"
-          placeholder="Ask for a demo code or enter a team…"
+          aria-label="Ask about matches or enter a team"
+          placeholder="Choose a question above or enter a team…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />

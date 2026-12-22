@@ -24,7 +24,9 @@ export async function GET(request: Request) {
   if (!key) return error("Goal API is not configured on this server.", 503);
 
   const now = new Date();
-  const date = now.toISOString().slice(0, 10);
+  const selectedDate = new Date(now);
+  selectedDate.setUTCDate(selectedDate.getUTCDate() + (id === "tomorrow" ? 1 : id === "yesterday" ? -1 : 0));
+  const date = selectedDate.toISOString().slice(0, 10);
   const path = id === "live" ? "live" : "date/" + date;
   const source = "https://api.goal-api.com/v1/fixtures/" + path;
   const matches = new Map<string, Match>();
@@ -53,15 +55,23 @@ export async function GET(request: Request) {
       if (!partial || matches.size === before) break;
     }
     const rows = [...matches.values()]
-      .filter(m => id === "live" || (id === "next"
-        ? m.matchStatus === "SCHEDULED" && Date.parse(m.kickoffUtc) > now.getTime()
-        : m.matchStatus === "FINISHED"))
+      .filter(m => {
+        if (id === "live" || id === "today" || id === "tomorrow") return true;
+        if (id === "next") return m.matchStatus === "SCHEDULED" && Date.parse(m.kickoffUtc) > now.getTime();
+        if (m.matchStatus !== "FINISHED") return false;
+        if (id === "draws" || id === "goals") {
+          if (m.homeTeamScore == null || m.awayTeamScore == null) return false;
+          const home = Number(m.homeTeamScore), away = Number(m.awayTeamScore);
+          return id === "draws" ? home === away : home + away >= 3;
+        }
+        return true;
+      })
       .sort((a,b) => (id === "results" ? -1 : 1) * (Date.parse(a.kickoffUtc) - Date.parse(b.kickoffUtc)))
       .map(m => {
         const score = m.homeTeamScore == null || m.awayTeamScore == null
           ? "vs" : m.homeTeamScore + "–" + m.awayTeamScore;
-        const status = id === "next" ? m.kickoffUtc.slice(11,16) + " UTC"
-          : id === "results" ? "FT" : m.matchStatus === "HALF_TIME" ? "HT"
+        const status = m.matchStatus === "SCHEDULED" ? (m.kickoffUtc ? m.kickoffUtc.slice(11,16) + " UTC" : "Time unavailable")
+          : m.matchStatus === "FINISHED" ? "FT" : m.matchStatus === "HALF_TIME" ? "HT"
           : m.matchMinute ? m.matchMinute + "′" : m.matchStatus.replaceAll("_"," ");
         return {
           id: m.id,
